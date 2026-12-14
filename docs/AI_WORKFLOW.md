@@ -5,17 +5,17 @@ the code; the human decided the architecture, the threat model and what counts a
 
 ## Division of work
 
-| Step | Human decided | AI produced | Verified by |
-|------|---------------|-------------|-------------|
-| Plan | Stack (Node/TS), built-in `node:test` instead of a test framework, API-key auth, `<data_uuid>` delimiter idea | Phase plan, threat model draft | Human review of the plan before any code |
-| Sanitizer | Types to redact, `<REDACTED: TYPE>` format, 9-digit SSN rule | Regex pipeline, Luhn, NFKC | **Tests written first**, including adversarial cases |
-| Circuit breaker | 3 consecutive failures, instant "Service Busy" | CLOSED/OPEN/HALF_OPEN state machine | Tests with an injected fake clock |
-| Audit log | Original encrypted, redacted in plaintext | AES-256-GCM, AAD binding, atomic writes | Tamper / wrong-key / concurrency tests |
-| Docker | Already-running Docker Desktop | Multi-stage, non-root, read-only FS | End-to-end run against the container |
+| Step            | Human decided                                                                                                 | AI produced                             | Verified by                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------- |
+| Plan            | Stack (Node/TS), built-in `node:test` instead of a test framework, API-key auth, `<data_uuid>` delimiter idea | Phase plan, threat model draft          | Human review of the plan before any code             |
+| Sanitizer       | Types to redact, `<REDACTED: TYPE>` format, 9-digit SSN rule                                                  | Regex pipeline, Luhn, NFKC              | **Tests written first**, including adversarial cases |
+| Circuit breaker | 3 consecutive failures, instant "Service Busy"                                                                | CLOSED/OPEN/HALF_OPEN state machine     | Tests with an injected fake clock                    |
+| Audit log       | Original encrypted, redacted in plaintext                                                                     | AES-256-GCM, AAD binding, atomic writes | Tamper / wrong-key / concurrency tests               |
+| Docker          | Already-running Docker Desktop                                                                                | Multi-stage, non-root, read-only FS     | End-to-end run against the container                 |
 
 ## Where the human-in-the-loop caught real problems
 
-1. **Sanitizer false positive.** First version searched for *any* Luhn-valid 13-19 digit window inside a
+1. **Sanitizer false positive.** First version searched for _any_ Luhn-valid 13-19 digit window inside a
    digit run, so `1234567890123456` (not a card) became `12<REDACTED: CREDIT_CARD>`.
    Fix: windows must be aligned to group boundaries (start/end of the run or next to a separator).
 2. **Glued numbers.** `123-45-6789 4111111111111111` was redacted at the wrong offset
@@ -24,7 +24,7 @@ the code; the human decided the architecture, the threat model and what counts a
    A test asserts the original never appears in the audit file in plaintext.
 4. **Fail closed.** If the audit write fails, the request returns 500 instead of answering without a record.
 
-## Prompts that mattered (edit with your own wording before submitting)
+## Prompts that mattered
 
 - "Plan first: stack, phases, security decisions, extra hardening. No code yet."
 - "Write the sanitizer tests first, including evasion: full-width digits, zero-width characters, glued numbers, ReDoS."
