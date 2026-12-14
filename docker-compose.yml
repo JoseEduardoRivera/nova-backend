@@ -1,0 +1,19 @@
+services:
+  gateway:
+    build: .
+    container_name: guardian-gateway
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      AUDIT_FILE: /app/data/audit.json
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

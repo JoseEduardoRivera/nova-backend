@@ -1,0 +1,64 @@
+{
+  "info": {
+    "name": "Guardian Integration Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "apiKey", "value": "PASTE_API_KEYS_VALUE_FROM_.env" }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "2. Secure inquiry - PII redaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/secure-inquiry",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"alice\",\n  \"message\": \"Hi, I'm bob@example.com, my card is 4111 1111 1111 1111 and my SSN is 123-45-6789\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Secure inquiry - no API key (401)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/secure-inquiry",
+        "body": { "mode": "raw", "raw": "{ \"userId\": \"alice\", \"message\": \"hello\" }" }
+      }
+    },
+    {
+      "name": "4. Demo: force AI failures",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/admin/mock-ai",
+        "body": { "mode": "raw", "raw": "{ \"mode\": \"fail\" }" }
+      }
+    },
+    {
+      "name": "5. Demo: restore AI",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/admin/mock-ai",
+        "body": { "mode": "raw", "raw": "{ \"mode\": \"ok\" }" }
+      }
+    }
+  ]
+}
